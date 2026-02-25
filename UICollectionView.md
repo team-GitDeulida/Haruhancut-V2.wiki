@@ -52,6 +52,7 @@ extension ViewController: UICollectionViewDataSource {
 - CollectionView가 화면을 그릴 때 반드시 물어보는 것
   1. 셀이 몇 개인지
   2. 각 셀에 뭐를 보여줄것인지
+<br/><br/>
 
 # Delegate(이벤트 처리)
 ```swift
@@ -83,7 +84,8 @@ extension ViewController: UICollectionViewDelegate, UICollectionViewDelegateFlow
 ```
 - 사용자와 상호작용을 처리하는 객체(필수 메서드 X)
 - CollectionView가 화면에 보여준 이후 발생하는 이벤트를 담당
-  
+<br/><br/>  
+
 # 기본 코드 구조
 ```swift
 class ViewController: UIViewController {
