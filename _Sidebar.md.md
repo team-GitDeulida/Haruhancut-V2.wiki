@@ -3,4 +3,4 @@
 - [[테스트2]]
 
 ## ⚒️ 기술 스택
-- [[RxSwift]]
+- [ReactiveX](https://indextrown.github.io/ReactiveX-ReactiveX-1/)
