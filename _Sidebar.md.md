@@ -7,6 +7,7 @@
 - [RxSwift 연산자](https://indextrown.github.io/RxSwift-연산자/)
 - [[UICollectionView]]
 - [[UICollectionViewCell]]
+- [[UICollectionView로 그리드를 만드는 3가지 방법]]
 
 ## 🔧 테스트
 - [[UITesting]]
