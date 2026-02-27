@@ -128,3 +128,5 @@ final class GridViewController: UIViewController {
 }
 ```
 
+# Reference
+- https://velog.io/@syong_e/TILCompositionalLayout으로-섹션마다-다른-레이아웃-구성하기
