@@ -35,7 +35,6 @@ public extension UIImageView {
     }
 }
 
-//
 public extension Reactive where Base: UIImageView {
     /// UIImageView에 String URL을 Rx로 바로 바인딩하기 위한 커스텀 Binder
     var imageURL: Binder<String?> {
