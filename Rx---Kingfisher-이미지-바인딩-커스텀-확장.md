@@ -11,8 +11,9 @@ imageView.rx.image // UIImage? 만 가능
 
 # UIImageView+
 ```swift
-//
+
 public extension UIImageView {
+    /// Kingfisher 기반 네트워크 이미지 로딩을 프로젝트 표준 방식으로 감싼 메서드
     func setImage(
         with url: URL?,
         placeholder: UIImage? = nil,
@@ -36,7 +37,7 @@ public extension UIImageView {
 
 //
 public extension Reactive where Base: UIImageView {
-
+    /// UIImageView에 String URL을 Rx로 바로 바인딩하기 위한 커스텀 Binder
     var imageURL: Binder<String?> {
         Binder(base) { imageView, urlString in
             let url = urlString.flatMap { URL(string: $0) }
@@ -45,7 +46,7 @@ public extension Reactive where Base: UIImageView {
     }
 }
 
-// 기존 방법
+// 기존 방식: URL 변환 + setImage 직접 호출
 output.user
     .map(\.profileImageURL)
     .drive(onNext: { [weak self] urlString in
@@ -55,7 +56,7 @@ output.user
     })
     .disposed(by: disposeBag)
 
-// 사용 예시
+// 개선 방식: 커스텀 Rx Binder로 한 줄 바인딩
 output.user
     .map(\.profileImageURL)
     .drive(imageView.rx.imageURL)
