@@ -20,3 +20,5 @@ public override func prepareForReuse() {
 - https://yanni13.tistory.com/70
 - https://jife98.tistory.com/78
 - https://minjae1995.tistory.com/51
+- https://picelworld.tistory.com/12
+- https://velog.io/@s_sub/새싹-iOS-16주차RxSwift-Dispose
