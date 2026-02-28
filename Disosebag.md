@@ -1,3 +1,9 @@
+# 캐시 메모리 제한 설정
+```swift
+ImageCache.default.memoryStorage.config.totalCostLimit = 100 * 1024 * 1024 // 100MB
+ImageCache.default.memoryStorage.config.countLimit = 100
+```
+
 # 프로필뷰
 ```swift
 public override func prepareForReuse() {
