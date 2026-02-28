@@ -53,17 +53,17 @@ override func setUpWithError() throws {
     app.launch()
 }
 
-// 테스트 종료 후 호출(앱종료)
-// 다음 테스트와 상태 분리
-override func tearDownWithError() throws {
-    app.terminate()
-}
-
 // 반드시 test로 시작해야 함
 // 각각 독립적으로 실행됨
 // 순서 보장되지 않음
 func testExample() throws {
 
+}
+
+// 테스트 종료 후 호출(앱종료)
+// 다음 테스트와 상태 분리
+override func tearDownWithError() throws {
+    app.terminate()
 }
 ```
 <br/><br/>
