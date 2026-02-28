@@ -38,6 +38,7 @@ app.buttons["loginButton"].tap()
 - 실제 앱을 실행하고 제어하는 객체다.
 - UI테스트 앱을 외부 프로세스에서 조종한다.
 - 모든 UI 접근은 app을 통해 시작된다.
+<br/><br/>
 
 # LifeCycle
 ```swift
