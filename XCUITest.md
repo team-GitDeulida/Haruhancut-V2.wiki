@@ -1,3 +1,127 @@
+# XCUITest
+- Xcode에 내장된 UI 테스트 프레임워크로 실제 사용자처럼 앱을 조작하여 테스트를 수행할 수 있다.
+
+# 예시
+```swift
+import XCTest
+
+class MyAppUITests: XCTestCase {
+    
+    let app = XCUIApplication()
+    
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        app.launch()
+    }
+    
+    override func tearDownWithError() throws {
+        app.terminate()
+    }
+    
+    func testExample() throws {
+        // 여기에 테스트 코드를 작성합니다
+    }
+}
+```
+
+### XCTestCase
+- UI 테스트 클래스는 반드시 XCTestCase를 상속해야 한다.
+- 테스트의 기본 단위
+- 각 test 메서드는 독립적으로 실행된다.
+- 하나의 test함수는 하나의 시나리오다.
+
+### XCUIApplication
+```swift
+let app = XCUIApplication()
+app.buttons["loginButton"].tap()
+``` 
+- 실제 앱을 실행하고 제어하는 객체다.
+- UI테스트 앱을 외부 프로세스에서 조종한다.
+- 모든 UI 접근은 app을 통해 시작된다.
+
+# LifeCycle
+```swift
+// 각 테스트 실행 전에 호출된다
+// 테스트 환경 초기화
+override func setUpWithError() throws {
+    // 실패 시 즉시 중단(연쇄 오류 방지)
+    continueAfterFailure = false
+
+    // 앱을 새로 실행
+    // 각 테스트는 깨끗한 상태에서 시작
+    app.launch()
+}
+
+// 테스트 종료 후 호출(앱종료)
+// 다음 테스트와 상태 분리
+override func tearDownWithError() throws {
+    app.terminate()
+}
+
+// 반드시 test로 시작해야 함
+// 각각 독립적으로 실행됨
+// 순서 보장되지 않음
+func testExample() throws {
+
+}
+```
+
+# 테스트 기본 흐름
+```swift
+setUp → app.launch
+↓
+test 코드 실행
+↓
+tearDown → app.terminate
+```
+
+# Launch Arguments 활용
+```swift
+// 테스트 코드
+// - 지금 UI테스트 중이다
+app.launchArguments = [
+    "-UITesting",
+    "-MockUser",
+    "testUser1"
+]
+app.launch()
+
+// 앱 코드
+// ex1)
+if CommandLine.arguments.contains("-UITesting") {
+    setupTestEnvironment()
+}
+
+// ex2)
+let arguments = ProcessInfo.processInfo.arguments
+if arguments.contains("-MockUser") {
+    // 가짜 로그인 세팅
+}
+
+// ex3)
+let isLoggedIn: Bool = ProcessInfo.processInfo.arguments.contains("-UITesting")
+
+// ex4)
+enum AppLaunchArgument {
+    static let uiTesting = "-UITesting"
+    static let mockUser = "-MockUser"
+}
+
+struct AppEnvironment {
+    static let arguments = ProcessInfo.processInfo.arguments
+    
+    static var isUITesting: Bool {
+        arguments.contains(AppLaunchArgument.uiTesting)
+    }
+    
+    static var isMockUser: Bool {
+        arguments.contains(AppLaunchArgument.mockUser)
+    }
+}
+```
+- 
+
 # Reference
 - [요기요](https://techblog.yogiyo.co.kr/일하고-있습니다-ios-ui-test-61830646d091)
 - [재능넷](https://www.jaenung.net/tree/open/18685)
+- [블로그](https://pilgwon.github.io/blog/2018/04/04/Architecting-iOS-XCUITests-for-iPhones-and-iPad.html)
