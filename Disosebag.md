@@ -21,5 +21,6 @@ public override func prepareForReuse() {
 - https://jife98.tistory.com/78
 - https://minjae1995.tistory.com/51
 - https://picelworld.tistory.com/12
+- https://velog.io/@dev_jane/CollectionView-Diffable-DataSource와-Hashable에-대해서
 - https://velog.io/@s_sub/새싹-iOS-16주차RxSwift-Dispose
 - https://youngjoo00.tistory.com/5
