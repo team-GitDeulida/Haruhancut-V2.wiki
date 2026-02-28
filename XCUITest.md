@@ -1,7 +1,7 @@
 # XCUITest
 - Xcode에 내장된 UI 테스트 프레임워크로 실제 사용자처럼 앱을 조작하여 테스트를 수행할 수 있다.
 
-# 예시
+### 예시
 ```swift
 import XCTest
 
