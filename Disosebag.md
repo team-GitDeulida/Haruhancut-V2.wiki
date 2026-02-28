@@ -179,6 +179,312 @@ prepareForReuse
 layoutSubviews
 ```
 
+# 일부 개선코드
+```swift
+import UIKit
+import Domain
+import Kingfisher
+import RxSwift
+
+public final class ProfilePostCell: UICollectionViewCell {
+    
+    var disposeBag = DisposeBag()
+    
+    public override func layoutSubviews() {
+        super.layoutSubviews()
+        imageView.frame = contentView.bounds
+    }
+    
+    public override func prepareForReuse() {
+        super.prepareForReuse()
+        self.disposeBag = DisposeBag()
+        imageView.kf.cancelDownloadTask() // 다운로드 취소
+        imageView.image = nil             // 기존 비트맵 이미지 제거
+    }
+    
+    // 이미지 뷰: 셀의 배경 이미지를 보여준다
+    private let imageView: UIImageView = {
+        let imageView = UIImageView()
+        imageView.contentMode = .scaleAspectFill    // 셀 채우되 비율 유지
+        imageView.clipsToBounds = true              // 셀 밖 이미지 자르기
+        return imageView
+    }()
+    
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setupUI()
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
+    private func setupUI() {
+        contentView.addSubview(imageView)
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            imageView.topAnchor.constraint(equalTo: topAnchor),
+            imageView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            imageView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            imageView.bottomAnchor.constraint(equalTo: bottomAnchor)
+        ])
+    }
+    
+    func configure(post: Post) {
+        let url = URL(string: post.imageURL)
+        
+        let targetSize = contentView.bounds.size
+        let processor = DownsamplingImageProcessor(size: targetSize)
+        imageView.kf.setImage(
+            with: url,
+            options: [
+                .processor(processor),
+                // 다운샘플링으로 픽셀 수를 줄임
+                .backgroundDecode,                 // 디코딩 백그라운드 실행
+                .scaleFactor(UIScreen.main.scale), // 디스플레이 스케일에 맞게 이미지 처리
+                // .cacheOriginalImage             // 원본 이미지를 디스크 캐시에 저장
+            ]
+        ) { result in
+            switch result {
+            case .failure(let error):
+                print("Kingfisher error:", error)
+            case .success:
+                break
+            }
+        }
+    }
+}
+
+import UIKit
+import ProfileFeatureInterface
+import DSKit
+import Core
+import RxSwift
+import RxCocoa
+import Domain
+
+final class ProfileViewController: UIViewController, PopableViewController {
+    var onPop: (() -> Void)?
+    
+    let disposeBag = DisposeBag()
+    private let customView: ProfileView
+    let viewModel: ProfileViewModel
+    var onDisappear: (() -> Void)?
+    
+    private lazy var settingButton = UIBarButtonItem(
+        image: UIImage(systemName: "gearshape.fill"),
+        style: .plain,
+        target: nil,
+        action: nil
+    )
+    
+    init(viewModel: ProfileViewModel) {
+        self.customView = ProfileView()
+        self.viewModel = viewModel
+        super.init(nibName: nil, bundle: nil)
+    }
+    
+    override func loadView() {
+        self.view = customView
+    }
+    
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        setupNavigation()
+        setupDelegate()
+        bindViewModel()
+    }
+    
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+
+        if isMovingFromParent {
+            onPop?()
+        }
+    }
+    
+    // MARK: - Delegate
+    private func setupDelegate() {
+        customView.collectionView.rx.setDelegate(self)
+                .disposed(by: disposeBag)
+    }
+    
+    // MARK: - setupNavigation
+    private func setupNavigation() {
+        navigationItem.rightBarButtonItem = settingButton
+        navigationItem.backButtonTitle = "프로필"
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
+    private func bindViewModel() {
+        
+        // MARK: - 프로필 컬렉션 셀 터치
+        let onImageTapped = customView.collectionView.rx
+            .modelSelected(Post.self)
+            .asObservable()
+        
+        let onSettingButtonTapped = settingButton.rx
+            .tap
+            .asObservable()
+        
+        let reload = NotificationCenter.default.rx
+            .notification(.homeCommentDidChange)
+            .do(onNext: { _ in
+                Logger.d("Notification: 이벤트 받음")
+            })
+            .mapToVoid()
+            
+        
+        let input = ProfileViewModel.Input(onSettingButtonTapped: onSettingButtonTapped,
+                                           onImageTapped: onImageTapped,
+                                           reload: reload)
+        let output = viewModel.transform(input: input)
+        
+        // MARK: - 프로필 유저 사진
+        output.user
+            .map(\.profileImageURL)
+            .drive(with: self, onNext: { owner, urlString in
+                guard let urlString,
+                      let url = URL(string: urlString) else { return }
+                owner.customView.profileImageView.setImage(with: url)
+            })
+            .disposed(by: disposeBag)
+        
+        // MARK: - 프로필 닉네임
+        output.user
+            .map(\.nickname)
+            .drive(customView.nicknameLabel.rx.text)
+            .disposed(by: disposeBag)
+        
+        // MARK: - 프로필 컬렉션 셀
+        output.myPosts
+            .drive(customView.collectionView.rx
+                .items(cellIdentifier: ProfilePostCell.reuseIdentifier,
+                       cellType: ProfilePostCell.self)
+            ) { _, post, cell in
+                cell.configure(post: post)
+            }
+            .disposed(by: disposeBag)
+    }
+    
+    // return itemSize(for: collectionView)
+    // cell.configure(post: post, targetSize: self.itemSize(for: self.customView.collectionView))
+    private func itemSize(for collectionView: UICollectionView) -> CGSize {
+        let spacing: CGFloat = 1
+        let columns: CGFloat = 3
+        let totalSpacing = (columns - 1) * spacing
+        let width = (collectionView.bounds.width - totalSpacing) / columns
+        return CGSize(width: width, height: width * 1.5)
+    }
+}
+
+extension ProfileViewController: UICollectionViewDelegateFlowLayout {
+    func collectionView(_ collectionView: UICollectionView,
+                        layout collectionViewLayout: UICollectionViewLayout,
+                        sizeForItemAt indexPath: IndexPath) -> CGSize {
+        
+        let spacing: CGFloat = 1
+        let columns: CGFloat = 3
+        
+        let totalSpacing = (columns - 1) * spacing
+        let width = (collectionView.bounds.width - totalSpacing) / columns
+        
+        return CGSize(width: width, height: width * 1.5)
+    }
+}
+
+```
+- layoutSubViews()가 항상 Configure()보다 먼저 실행된다는 보장이 없어서 vc에서 매개변수로 받는게 더 좋아보인다.
+
+# 개선 코드
+```swift
+public final class ProfilePostCell: UICollectionViewCell {
+
+    var disposeBag = DisposeBag()
+
+    private let imageView: UIImageView = {
+        let imageView = UIImageView()
+        imageView.contentMode = .scaleAspectFill
+        imageView.clipsToBounds = true
+        return imageView
+    }()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setupUI()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    private func setupUI() {
+        contentView.addSubview(imageView)
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            imageView.topAnchor.constraint(equalTo: contentView.topAnchor),
+            imageView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            imageView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+            imageView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
+        ])
+    }
+
+    override public func prepareForReuse() {
+        super.prepareForReuse()
+        disposeBag = DisposeBag()
+        imageView.kf.cancelDownloadTask()
+        imageView.image = nil
+    }
+
+    // 🔥 layout에 의존하지 않도록 targetSize를 외부에서 받는다
+    func configure(post: Post, targetSize: CGSize) {
+        guard let url = URL(string: post.imageURL) else { return }
+
+        let processor = DownsamplingImageProcessor(size: targetSize)
+
+        imageView.kf.setImage(
+            with: url,
+            options: [
+                .processor(processor),
+                .scaleFactor(UIScreen.main.scale)
+            ]
+        )
+    }
+}
+
+// vc에서 셀 크기 계산
+private func itemSize(for collectionView: UICollectionView) -> CGSize {
+    let spacing: CGFloat = 1
+    let columns: CGFloat = 3
+    let totalSpacing = (columns - 1) * spacing
+    let width = (collectionView.bounds.width - totalSpacing) / columns
+    return CGSize(width: width, height: width * 1.5)
+}
+
+// sizeForItemAt
+func collectionView(_ collectionView: UICollectionView,
+                    layout collectionViewLayout: UICollectionViewLayout,
+                    sizeForItemAt indexPath: IndexPath) -> CGSize {
+    return itemSize(for: collectionView)
+}
+
+// 셀 바인딩 시 targetSize 전달
+output.myPosts
+    .drive(customView.collectionView.rx
+        .items(cellIdentifier: ProfilePostCell.reuseIdentifier,
+               cellType: ProfilePostCell.self)
+    ) { [weak self] _, post, cell in
+        guard let self else { return }
+
+        let size = self.itemSize(for: self.customView.collectionView)
+        cell.configure(post: post, targetSize: size)
+    }
+    .disposed(by: disposeBag)
+```
+
 
 # Reference
 - https://longlivedrgn-miro.tistory.com/80
