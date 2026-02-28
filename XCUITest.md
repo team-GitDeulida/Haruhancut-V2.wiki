@@ -124,6 +124,73 @@ struct AppEnvironment {
 ```
 <br/><br/>
 
+# 요소 찾는 방법
+
+### 예제1
+```swift
+// 앱코드
+loginButton.accessibilityIdentifier = "loginButton"
+
+// 테스트 코드
+app.buttons["loginButton"].tap()
+```
+
+### 에제2
+```swift
+// Label 기반 접근
+// ❌ 다국어 대응 시 깨질 수 있음
+app.buttons["로그인"]
+```
+
+### 예제3
+```swift
+// 계층 탐색
+app.collectionViews.cells.element(boundBy: 0)
+```
+
+### 자주 쓰는 액션
+```swift
+// 탭
+element.tap()
+
+// 텍스트 입력
+textField.tap()
+textField.typeText("hello")
+
+// 스와이프
+app.swipeUp()
+app.swipeDown()
+
+// 대기
+XCTAssertTrue(element.waitForExistence(timeout: 3))
+
+// Assertion(검증)
+XCTAssertTrue(element.exists)
+
+// 텍스트 비교
+XCTAssertEqual(element.label, "완료")
+
+// UI테스트에서 앱 상태 제어가능
+/// 테스트
+app.launchArguments = ["-UITest", "-MockUID", "test"]
+app.launch()
+
+/// 앱 내부
+ProcessInfo.processInfo.arguments
+```
+
+# 동기화 문제
+```swift
+// 안좋은 예
+app.buttons["완료"].tap()
+XCTAssertTrue(app.staticTexts["성공"].exists)
+
+// 좋은 예
+let success = app.staticTexts["성공"]
+XCTAssertTrue(success.waitForExistence(timeout: 5))
+```
+- UI는 비동기 동작 많음
+
 # Reference
 - [요기요](https://techblog.yogiyo.co.kr/일하고-있습니다-ios-ui-test-61830646d091)
 - [재능넷](https://www.jaenung.net/tree/open/18685)
