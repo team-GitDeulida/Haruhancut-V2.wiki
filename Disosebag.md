@@ -90,7 +90,6 @@ A (1 byte)
 - 원본 이미지를 필요한 크기로 줄여서 bitmap 생성
 - bitmap을 작게 만드는 것이 핵심
 
-
 # DownsamplingImageProcessor
 ```swift
 // size가 0이면 실패
@@ -116,7 +115,8 @@ public override func prepareForReuse() {
     imageView.image = nil             // 기존 비트맵 이미지 제거
 }
 ```
-- 이 코드 적용 후 스크롤시 500MB -> 
+- 이전 이미지 다운로드 취소
+- 셀 사용 시 이전 비트맵 삭제
 
 # UIViewController 라이프사이클
 ```swift
@@ -130,7 +130,7 @@ viewWillAppear
 ↓
 viewWillLayoutSubviews
 ↓
-viewDidLayoutSubviews
+viewDidLayoutSubviews // frame이 정확해지는 시점
 ↓
 viewDidAppear
 ```
