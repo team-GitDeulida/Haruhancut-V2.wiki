@@ -15,5 +15,6 @@
 
 ## 🔧 테스트
 - [[UITesting]]
+- [[XCUITest]]
 
 
