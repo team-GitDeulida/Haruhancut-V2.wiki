@@ -210,9 +210,11 @@ app.launchArguments = ["-UITest", "-ResetDB"]
 ProcessInfo.processInfo.environment
 
 // 테스트 코드
+app.launchEnvironment["E2E_USER_UID"] = "abc123"
 ```
 - 앱 실행 시 전달되는 환경 변수 (Environment Variables)
 - 딕셔너리
+- UID전달, 토큰 전달, 설정값 전달 등
 
 
 # Reference
