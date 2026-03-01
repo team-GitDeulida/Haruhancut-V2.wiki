@@ -192,6 +192,29 @@ XCTAssertTrue(success.waitForExistence(timeout: 5))
 ```
 - UI는 비동기 동작 많음
 
+# launchArguments
+```swift
+// 앱
+ProcessInfo.processInfo.arguments
+
+// 테스트 코드
+app.launchArguments = ["-UITest", "-ResetDB"]
+```
+- 앱 실행 시 전달되는 커맨드라인 인자
+- 순서가 존재하는 배열이다.
+- 테스트모드, 디버그모드 활성화, 특정기능 켜기 등
+
+# launchEnvironment
+```swift
+// 앱
+ProcessInfo.processInfo.environment
+
+// 테스트 코드
+```
+- 앱 실행 시 전달되는 환경 변수 (Environment Variables)
+- 딕셔너리
+
+
 # Reference
 - [요기요](https://techblog.yogiyo.co.kr/일하고-있습니다-ios-ui-test-61830646d091)
 - [재능넷](https://www.jaenung.net/tree/open/18685)
