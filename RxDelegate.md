@@ -89,7 +89,8 @@ viewModel.sections
 - 댓글 / 채팅 / 피드
 - insert / delete / move 등
 
-
+# Reference
+- https://limjs-dev.tistory.com/136
 
 
  
