@@ -19,3 +19,4 @@
 - https://plcprogrammer-dy.tistory.com/175
 - https://medium.com/@Jager-yoo/ios-위젯-갤러리에서-위젯-노출-순서와-위젯-위치-권한에-대한-실험-20559e997a29
 - https://medium.com/@Jager-yoo/ios-위젯-개발의-디테일-차이는-여기에-있다-3260f58a4873
+- https://peppo.tistory.com/229
