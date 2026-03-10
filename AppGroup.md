@@ -81,6 +81,24 @@ if let data = sharedDefaults?.data(forKey: "image") {
 - 간단한 key-value 방식이다.
 - Bool, Int, String, Double, Data등에 활용된다.
 
+## Widget 업데이트
+```swift
+WidgetCenter.shared.reloadAllTimelines()
+WidgetCenter.shared.reloadTimelines(ofKind: "WidgetName")
+```
+- 데이터 공유 후 Widget refresh를 해줘야 한다.
+
+## 장단점
+fileManager
+- App Group 컨테이너에 파일 형태로 저장해서 공유
+- 장점: 대용량 데이터 저장, 폴더 구조 생성, 이미지 공유 적합
+- 단점: 코드가 복잡, race condition 고려 필요, 파일 관리 필요
+
+# UserDefaults
+- App Group suitName을 사용한 key-value 저장 방식
+- 장점: 빠른 읽기/쓰기, 작은데이터, 코드 간단, 설정값이나 상태값에 적합, 동기화 관리 필요 없음
+- 단점: 대용량에 비추천, 구조화 어려움, 파일 관리 불가, 이미지 같은 binary 데이터 저장 비추천
+ 
 ## Reference
 - https://minjae1995.tistory.com/70
 - https://zeddios.tistory.com/349
