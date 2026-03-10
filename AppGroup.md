@@ -38,7 +38,7 @@ func saveImage(_ image: UIImage) {
     }
 }
 
-// widget에서 읽기
+// Widget에서 읽기
 func loadImage() -> UIImage? {
     
     guard let containerURL = FileManager.default
@@ -59,7 +59,24 @@ func loadImage() -> UIImage? {
 ```swift
 // 기본 UserDafaults는 앱별로 분리되어 공유가 되지않는다
 // AppGroup을 사용하는 shared UserDefaults를 만들 수 있다
-UserDefaults(suiteName: "group.com.myapp.shared")
+// App에서 저장
+let sharedDefaults = UserDefaults(suiteName: "group.com.myapp.shared")
+sharedDefaults?.set("Hello Widget", forKey: "message")
+
+// Widget에서 읽기
+let sharedDefaults = UserDefaults(suiteName: "group.com.myapp.shared")
+let message = sharedDefaults?.string(forKey: "message")
+
+// App에서 저장2
+// Data도 저장 가능하지만 작은데이터용이라 비권장
+if let data = image.pngData() {
+    sharedDefaults?.set(data, forKey: "image")
+}
+
+// Widget에서 읽기2
+if let data = sharedDefaults?.data(forKey: "image") {
+    let image = UIImage(data: data)
+}
 ```
 - 간단한 key-value 방식이다.
 - Bool, Int, String, Double, Data등에 활용된다.
